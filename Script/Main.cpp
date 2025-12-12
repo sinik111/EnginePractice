@@ -1,9 +1,9 @@
-#include <iostream>
+ï»¿#include <iostream>
 #include <vector>
 #include <memory>
 #include <concepts>
 
-// 1. ÀÌº¥Æ® Å¸ÀÔ ºñÆ®¸¶½ºÅ© Á¤ÀÇ
+// 1. ì´ë²¤íŠ¸ íƒ€ì… ë¹„íŠ¸ë§ˆìŠ¤í¬ ì •ì˜
 enum class ComponentFlags : uint8_t
 {
     None = 0,
@@ -12,7 +12,7 @@ enum class ComponentFlags : uint8_t
     Render = 1 << 2
 };
 
-// ºñÆ®¸¶½ºÅ© ¿¬»êÀÚ ¿À¹ö·Îµù (ÆíÀÇ¼º)
+// ë¹„íŠ¸ë§ˆìŠ¤í¬ ì—°ì‚°ì ì˜¤ë²„ë¡œë”© (í¸ì˜ì„±)
 constexpr bool operator&(ComponentFlags lhs, ComponentFlags rhs)
 {
     return static_cast<uint8_t>(lhs) & static_cast<uint8_t>(rhs);
@@ -24,24 +24,24 @@ constexpr ComponentFlags operator|(ComponentFlags lhs, ComponentFlags rhs)
 
 // -----------------------------------------------------------
 
-// 2. ¿£ÁøÀÌ °ü¸®ÇÒ ÃÖ»óÀ§ ±âº» Å¬·¡½º
+// 2. ì—”ì§„ì´ ê´€ë¦¬í•  ìµœìƒìœ„ ê¸°ë³¸ í´ë˜ìŠ¤
 class Component
 {
 public:
     virtual ~Component() = default;
 
-    // ±âº» ±¸ÇöÀº ºñ¾îÀÖÀ½ (ÁÖ¼Ò ºñ±³¸¦ À§ÇØ Á¤ÀÇ´Â ÇÊ¼ö)
+    // ê¸°ë³¸ êµ¬í˜„ì€ ë¹„ì–´ìˆìŒ (ì£¼ì†Œ ë¹„êµë¥¼ ìœ„í•´ ì •ì˜ëŠ” í•„ìˆ˜)
     virtual void Start() {}
     virtual void Update(float dt) {}
     virtual void Render() {}
 
-    // ÇöÀç È°¼ºÈ­µÈ ÇÔ¼ö°¡ ¹«¾ùÀÎÁö ÀúÀåÇÏ´Â ÇÃ·¡±×
+    // í˜„ì¬ í™œì„±í™”ëœ í•¨ìˆ˜ê°€ ë¬´ì—‡ì¸ì§€ ì €ì¥í•˜ëŠ” í”Œë˜ê·¸
     ComponentFlags flags = ComponentFlags::None;
 };
 
 // -----------------------------------------------------------
 
-// 3. ¿À¹ö¶óÀÌµå È®ÀÎ ·ÎÁ÷ (ÀÌÀü ´äº¯ÀÇ C++20 consteval È°¿ë)
+// 3. ì˜¤ë²„ë¼ì´ë“œ í™•ì¸ ë¡œì§ (ì´ì „ ë‹µë³€ì˜ C++20 consteval í™œìš©)
 template <typename Base, typename Derived, typename... Args>
 consteval bool is_func_overridden(void (Base::* base_func)(Args...), void (Derived::* derived_func)(Args...))
 {
@@ -50,18 +50,18 @@ consteval bool is_func_overridden(void (Base::* base_func)(Args...), void (Deriv
 
 // -----------------------------------------------------------
 
-// 4. Áß°£ ÅÛÇÃ¸´ Å¬·¡½º (CRTP) - ¿©±â°¡ ¸¶¹ıÀÌ ÀÏ¾î³ª´Â °÷
-// T: À¯Àú°¡ ¸¸µé Å¬·¡½º (Derived)
+// 4. ì¤‘ê°„ í…œí”Œë¦¿ í´ë˜ìŠ¤ (CRTP) - ì—¬ê¸°ê°€ ë§ˆë²•ì´ ì¼ì–´ë‚˜ëŠ” ê³³
+// T: ìœ ì €ê°€ ë§Œë“¤ í´ë˜ìŠ¤ (Derived)
 template <typename T>
 class Script : public Component {
 public:
     Script() {
-        // ÄÄÆÄÀÏ Å¸ÀÓ¿¡ ¿À¹ö¶óÀÌµå ¿©ºÎ¸¦ °è»êÇÏ¿© »ó¼ö¿¡ ÀúÀå
+        // ì»´íŒŒì¼ íƒ€ì„ì— ì˜¤ë²„ë¼ì´ë“œ ì—¬ë¶€ë¥¼ ê³„ì‚°í•˜ì—¬ ìƒìˆ˜ì— ì €ì¥
         constexpr bool hasStart = is_func_overridden(&Component::Start, &T::Start);
         constexpr bool hasUpdate = is_func_overridden(&Component::Update, &T::Update);
         constexpr bool hasRender = is_func_overridden(&Component::Render, &T::Render);
 
-        // ·±Å¸ÀÓ ÇÃ·¡±×¿¡ Àû¿ë
+        // ëŸ°íƒ€ì„ í”Œë˜ê·¸ì— ì ìš©
         if constexpr (hasStart)
         {
             this->flags = this->flags | ComponentFlags::Start;
@@ -81,9 +81,9 @@ public:
 
 // -----------------------------------------------------------
 
-// 5. À¯Àú ½ºÅ©¸³Æ® ÀÛ¼º ¿¹½Ã
+// 5. ìœ ì € ìŠ¤í¬ë¦½íŠ¸ ì‘ì„± ì˜ˆì‹œ
 
-// ¿¹Á¦ A: Update¸¸ ±¸ÇöÇÑ ÇÃ·¹ÀÌ¾î
+// ì˜ˆì œ A: Updateë§Œ êµ¬í˜„í•œ í”Œë ˆì´ì–´
 class PlayerController : public Script<PlayerController>
 {
 public:
@@ -93,7 +93,7 @@ public:
     }
 };
 
-// ¿¹Á¦ B: Start¿Í Render¸¸ ±¸ÇöÇÑ UI
+// ì˜ˆì œ B: Startì™€ Renderë§Œ êµ¬í˜„í•œ UI
 class UIManager : public Script<UIManager>
 {
 public:
@@ -108,7 +108,7 @@ public:
     }
 };
 
-// ¿¹Á¦ C: ¾Æ¹«°Íµµ ¾È ÇÏ´Â ´õ¹Ì
+// ì˜ˆì œ C: ì•„ë¬´ê²ƒë„ ì•ˆ í•˜ëŠ” ë”ë¯¸
 class Dummy : public Script<Dummy>
 {
 
@@ -116,7 +116,7 @@ class Dummy : public Script<Dummy>
 
 // -----------------------------------------------------------
 
-// 6. ¿£Áø ¸ŞÀÎ ·çÇÁ ½Ã¹Ä·¹ÀÌ¼Ç
+// 6. ì—”ì§„ ë©”ì¸ ë£¨í”„ ì‹œë®¬ë ˆì´ì…˜
 int main()
 {
     std::vector<std::unique_ptr<Component>> gameObjects;
@@ -131,7 +131,7 @@ int main()
     std::cout << "--- Start Frame ---" << std::endl;
     for (auto& obj : gameObjects)
     {
-        // ºñÆ® ÇÃ·¡±× °Ë»ç: Start°¡ ÄÑÁ® ÀÖÀ» ¶§¸¸ °¡»ó ÇÔ¼ö È£Ãâ
+        // ë¹„íŠ¸ í”Œë˜ê·¸ ê²€ì‚¬: Startê°€ ì¼œì ¸ ìˆì„ ë•Œë§Œ ê°€ìƒ í•¨ìˆ˜ í˜¸ì¶œ
         if (obj->flags & ComponentFlags::Start)
         {
             obj->Start();
@@ -143,8 +143,8 @@ int main()
     float deltaTime = 0.016f;
     for (auto& obj : gameObjects)
     {
-        // ºñÆ® ÇÃ·¡±× °Ë»ç: Update°¡ ÄÑÁ® ÀÖÀ» ¶§¸¸ È£Ãâ!
-        // PlayerController´Â È£ÃâµÇ°í, UIManager¿Í Dummy´Â È£ÃâÁ¶Â÷ ¾È µÊ (¼º´É ÀÌµæ)
+        // ë¹„íŠ¸ í”Œë˜ê·¸ ê²€ì‚¬: Updateê°€ ì¼œì ¸ ìˆì„ ë•Œë§Œ í˜¸ì¶œ!
+        // PlayerControllerëŠ” í˜¸ì¶œë˜ê³ , UIManagerì™€ DummyëŠ” í˜¸ì¶œì¡°ì°¨ ì•ˆ ë¨ (ì„±ëŠ¥ ì´ë“)
         if (obj->flags & ComponentFlags::Update)
         {
             obj->Update(deltaTime);
